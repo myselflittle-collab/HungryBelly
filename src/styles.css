@@ -630,3 +630,13 @@ html:not(.gsap) .yourturn, .still .yourturn { display: none; }
 .yourturn::before { top: auto; bottom: 100%; border-top-color: transparent; border-bottom-color: var(--brown); }
 .hero .cooked { transition: opacity 200ms; }
 .hero.your-turn .cooked { opacity: 0; }
+
+/* ================= v3.2 · round-2 jury fixes ================= */
+@media (min-width: 1024px) and (min-height: 700px) { .counter-win { max-width: 1280px; margin: 0 auto; padding: 8px 0 16px; overflow: hidden; } }
+.cbtn:disabled { opacity: .35; cursor: default; transform: none; }
+.hb-cursor .fork { width: 28px; height: 28px; }
+.foot p, .foot a, .flink, .foot address, .hours { font-size: 15px; line-height: 1.7; }
+.foot h4 { font-size: 17px; font-weight: 700; }
+.foot .btn-mustard { background: #F8BD42; color: #392317; }
+.foot small, .foot .legal, .foot-legal { font-size: max(12px, 1em); }
+@media (min-width: 1024px) and (min-height: 700px) { .menu:not(.all) .counter-track .dish { width: var(--cw, 302px); } }

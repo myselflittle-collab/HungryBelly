@@ -16,9 +16,12 @@ export default function Cursor() {
       setMode(t ? t.dataset.cursor : '')
     }
     const off = () => setMode('')
+    const fo = (e) => e.target.matches?.('input, select, textarea') && off()
     window.addEventListener('pointermove', mv, { passive: true })
-    window.addEventListener('wheel', off, { passive: true }); document.addEventListener('pointerleave', off)
-    return () => { window.removeEventListener('pointermove', mv); window.removeEventListener('wheel', off); document.removeEventListener('pointerleave', off) }
+    // any scroll, form focus or leaving the window restores the plain native pointer
+    window.addEventListener('wheel', off, { passive: true }); window.addEventListener('scroll', off, { passive: true })
+    document.addEventListener('focusin', fo); document.addEventListener('pointerleave', off)
+    return () => { window.removeEventListener('pointermove', mv); window.removeEventListener('wheel', off); window.removeEventListener('scroll', off); document.removeEventListener('focusin', fo); document.removeEventListener('pointerleave', off) }
   }, [])
   return (
     <div ref={ref} className={'hb-cursor ' + mode} aria-hidden="true">

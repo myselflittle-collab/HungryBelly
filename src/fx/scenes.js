@@ -173,14 +173,18 @@ export function initCounter(root, setPos) {
   mm.add('(min-width: 1024px) and (min-height: 700px)', () => {
     const track = root.querySelector('.counter-track'), sec = root.querySelector('.menu')
     if (!track || root.querySelector('.menu').classList.contains('all') || track.children.length <= 4) return
-    const dist = () => Math.min(800, Math.max(0, track.scrollWidth - track.parentElement.clientWidth))
-    if (dist() < 40) return
     const n = track.children.length
+    // four whole cards always fit the rail; each step is one card + its 24px gap, so every stop lands on a card edge
+    const fit = () => { const cw = (track.parentElement.clientWidth - 72) / 4; track.style.setProperty('--cw', cw + 'px'); return cw + 24 }
+    fit()
+    const steps = Math.max(0, n - 4), dist = () => steps * fit()
+    if (!steps) return
     const tw = gsap.to(track, { x: () => -dist(), ease: 'none', scrollTrigger: { trigger: sec, start: 'top 64px', end: () => '+=' + dist(), pin: true, scrub: 0.7, invalidateOnRefresh: true,
-      onUpdate: (s) => { root.querySelector('.counter-bar i')?.style.setProperty('transform', `translateX(${s.progress * (100 / 0.12 - 100)}%)`); setPos && setPos(Math.min(n, 1 + Math.round(s.progress * (n - 3)))) } } })
+      snap: { snapTo: 1 / steps, duration: { min: 0.2, max: 0.45 }, delay: 0.08, ease: 'power2.inOut' },
+      onUpdate: (s) => { root.querySelector('.counter-bar i')?.style.setProperty('transform', `translateX(${s.progress * (100 / 0.12 - 100)}%)`); setPos && setPos(1 + Math.round(s.progress * steps)) } } })
     root._counter = tw.scrollTrigger
     track.querySelectorAll('.dish').forEach((d) => gsap.from(d.querySelector('.dish-art img'), { y: 40, rotation: -6, scale: 0.9, ease: 'back.out(1.6)', duration: 0.6, scrollTrigger: { trigger: d, containerAnimation: tw, start: 'left 95%', once: true } }))
-    const onFocus = (e) => { const card = e.target.closest('.dish'); if (!card) return; const st = tw.scrollTrigger, idx = [...track.children].indexOf(card); window.__lenis?.scrollTo(st.start + (st.end - st.start) * (idx / Math.max(1, n - 1)), { immediate: true }) }
+    const onFocus = (e) => { const card = e.target.closest('.dish'); if (!card) return; const st = tw.scrollTrigger, idx = [...track.children].indexOf(card); window.__lenis?.scrollTo(st.start + (st.end - st.start) * Math.min(1, idx / Math.max(1, n - 4)), { immediate: true }) }
     track.addEventListener('focusin', onFocus)
     return () => { track.removeEventListener('focusin', onFocus); root._counter = null }
   })
@@ -191,6 +195,6 @@ export function initCounter(root, setPos) {
 export function stepCounter(root, dir) {
   const st = root._counter, track = root.querySelector('.counter-track')
   if (!st || !track) { track?.parentElement.scrollBy({ left: dir * 326, behavior: 'smooth' }); return }
-  const n = track.children.length, step = (st.end - st.start) / Math.max(1, n - 3)
+  const n = track.children.length, step = (st.end - st.start) / Math.max(1, n - 4)
   window.__lenis?.scrollTo(Math.min(st.end, Math.max(st.start, window.scrollY + dir * step)), { duration: 0.6 })
 }

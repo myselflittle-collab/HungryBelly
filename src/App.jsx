@@ -306,9 +306,9 @@ export default function App() {
           </div></div>
           <div className="counter-ctl">
             <div className="counter-bar" aria-hidden="true"><i /></div>
-            <span className="counter-pos" aria-hidden="true">{String(pos).padStart(2, '0')} / {String(shown.length).padStart(2, '0')}</span>
-            <button className="cbtn" aria-label="Previous dishes" onClick={() => stepCounter(rootRef.current, -1)}>←</button>
-            <button className="cbtn" aria-label="Next dishes" onClick={() => stepCounter(rootRef.current, 1)}>→</button>
+            <span className="counter-pos" aria-hidden="true">{String(pos).padStart(2, '0')}–{String(Math.min(shown.length, pos + 3)).padStart(2, '0')} / {String(shown.length).padStart(2, '0')}</span>
+            <button className="cbtn" aria-label="Previous dishes" disabled={pos <= 1} onClick={() => stepCounter(rootRef.current, -1)}>←</button>
+            <button className="cbtn" aria-label="Next dishes" disabled={pos + 3 >= shown.length} onClick={() => stepCounter(rootRef.current, 1)}>→</button>
             <button className="btn btn-cream sm" onClick={() => setAllDishes((a) => !a)}>{allDishes ? 'Counter view' : 'View all dishes'}</button>
           </div>
         </div>
