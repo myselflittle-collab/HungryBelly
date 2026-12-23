@@ -5,10 +5,10 @@ export function Ticket() {
   return (
     <div className="order" aria-hidden="true">
       <span className="clip" />
-      <p className="o-head"><b>ORDER #042</b><span>Table 7</span></p>
+      <p className="o-head"><b>BELLY’S KITCHEN</b><span>Sample order</span></p>
       <ul>{ORDER.map(([k, t]) => <li key={k} className={'ol ol-' + k}><i className="ochk" />{t}</li>)}</ul>
-      <p className="o-foot"><span>Kitchen</span><span className="o-time">00:12</span></p>
-      <span className="served">SERVED</span>
+      <div className="stub"><span>Table 7 · Kitchen pass</span><span className="served">SERVED</span></div>
+      <Bell />
     </div>
   )
 }

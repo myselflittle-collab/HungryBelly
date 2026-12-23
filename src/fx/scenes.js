@@ -36,14 +36,14 @@ export function initScenes(root, { steamBoost }) {
       .from('.scroll-hint', { opacity: 0, y: 10, duration: 0.5 }, 1.6)
 
     // the dishes keep breathing (on inner wrappers, so scroll and pointer never fight)
-    gsap.to('.lay-burger .bob', { y: -10, duration: 2.6, ease: 'sine.inOut', yoyo: true, repeat: -1 })
-    gsap.to('.lay-pizza .bob', { rotation: 4, duration: 3.2, ease: 'sine.inOut', yoyo: true, repeat: -1 })
-    gsap.to('.lay-fries .bob', { rotation: -4, duration: 1.8, ease: 'sine.inOut', yoyo: true, repeat: -1 })
+    gsap.to('.lay-burger .bob', { scale: 1.012, duration: 2.5, ease: 'sine.inOut', yoyo: true, repeat: -1 })
+    gsap.to('.lay-pizza .bob', { rotation: 1.5, duration: 2.6, ease: 'sine.inOut', yoyo: true, repeat: -1 })
+    gsap.to('.lay-fries .bob', { rotation: -1.5, duration: 2.4, ease: 'sine.inOut', yoyo: true, repeat: -1 })
     gsap.to('.feast .burst', { rotation: '+=360', duration: 60, ease: 'none', repeat: -1 })
 
     // pointer depth: back ±5, mid ±12, front ±18
     if (finePointer()) {
-      const layers = [['.burst', 5], ['.lay-pizza .par, .lay-belly .par', 12], ['.lay-burger .par, .lay-curry .par, .lay-fries .par', 18]]
+      const layers = [['.burst', 4], ['.lay-pizza .par, .lay-belly .par', 9], ['.lay-burger .par, .lay-curry .par, .lay-fries .par', 14]]
       const tos = layers.map(([s, a]) => [gsap.quickTo(s, 'x', { duration: 0.45 }), gsap.quickTo(s, 'y', { duration: 0.45 }), a])
       root.querySelector('.hero').addEventListener('pointermove', (e) => {
         const r = e.currentTarget.getBoundingClientRect(), nx = (e.clientX - r.left) / r.width - 0.5, ny = (e.clientY - r.top) / r.height - 0.5
@@ -58,41 +58,43 @@ export function initScenes(root, { steamBoost }) {
       const tl = gsap.timeline({
         defaults: { ease: 'none' },
         scrollTrigger: {
-          trigger: '.hero', start: 'top 64px', end: '+=1100', pin: true, scrub: 0.65, anticipatePin: 1,
+          trigger: '.hero', start: 'top 64px', end: '+=720', pin: true, scrub: 0.45, anticipatePin: 1,
           onUpdate: (st) => {
             const p = st.progress
             steamBoost.current = 0.25 + p * 0.75
-            lines.forEach((k, i) => root.querySelector('.ol-' + k)?.classList.toggle('done', p > 0.2 + i * 0.12))
-            root.querySelector('.feast').classList.toggle('is-served', p > 0.82)
-            const tm = root.querySelector('.o-time'); if (tm) tm.textContent = '00:' + String(12 + Math.round(p * 36)).padStart(2, '0')
+            lines.forEach((k, i) => root.querySelector('.ol-' + k)?.classList.toggle('done', p > 0.16 + i * 0.09))
+            root.querySelector('.feast').classList.toggle('is-served', p > 0.8)
+            root.querySelector('.hero').classList.toggle('your-turn', p > 0.88)
           },
         },
       })
       tl.to('.scroll-hint', { opacity: 0, y: -10, duration: 0.05 }, 0)
-        .fromTo('.order', { y: -320, rotation: -16, opacity: 0 }, { y: 0, rotation: -4, opacity: 1, duration: 0.15, ease: 'back.out(1.4)' }, 0)
+        .fromTo('.order', { y: -320, rotation: -12, opacity: 0 }, { y: 0, rotation: -3, opacity: 1, duration: 0.14, ease: 'back.out(1.4)' }, 0)
       lines.forEach((k, i) => {
-        const at = 0.2 + i * 0.12
+        const at = 0.16 + i * 0.09
         tl.to(layOf[k] + ' .pop', { scale: 1.1, y: -14, duration: 0.05, ease: 'power2.out' }, at)
           .to(layOf[k] + ' .pop', { scale: 1, y: 0, duration: 0.07, ease: 'back.out(3)' }, at + 0.05)
       })
-      tl.to('.feast .burst', { scale: 1.12, duration: 0.15, ease: 'power2.out' }, 0.62)
-        .to('.lay-belly', { y: -34, duration: 0.12, ease: 'back.out(2)' }, 0.66)
-        .to('.bell .striker', { y: 8, duration: 0.03 }, 0.84).to('.bell .striker', { y: 0, duration: 0.04 }, 0.87)
-        .fromTo('.bellwrap .ring', { scale: 0.2, opacity: 0.9 }, { scale: 2.6, opacity: 0, duration: 0.1, stagger: 0.03 }, 0.84)
-        .fromTo('.served', { scale: 2.4, opacity: 0, rotation: 6 }, { scale: 1, opacity: 1, rotation: -14, duration: 0.05, ease: 'power4.in' }, 0.86)
-        .to('.feast .pop', { y: 6, duration: 0.03 }, 0.88).to('.feast .pop', { y: 0, duration: 0.05, ease: 'back.out(3)' }, 0.91)
-        .fromTo('.gold i', { x: 0, y: 0, scale: 0, opacity: 1 }, { x: (i) => Math.cos(i * 0.785) * 140, y: (i) => Math.sin(i * 0.785) * 110 - 40, scale: 1, opacity: 0, duration: 0.12, stagger: 0.004 }, 0.86)
-        .to('.order', { y: -24, duration: 0.1 }, 0.9)
+      tl.to('.feast .burst', { scale: 1.1, duration: 0.12, ease: 'power2.out' }, 0.5)
+        .to('.lay-belly', { y: -34, duration: 0.12, ease: 'back.out(2)' }, 0.62)
+        .to('.bell .striker', { y: 8, duration: 0.025 }, 0.76).to('.bell .striker', { y: 0, duration: 0.04 }, 0.785)
+        .fromTo('.bellwrap .ring', { scale: 0.2, opacity: 0.9 }, { scale: 2.6, opacity: 0, duration: 0.1, stagger: 0.03 }, 0.76)
+        .to('.order .stub', { rotation: 9, y: 18, x: -6, duration: 0.06, ease: 'power2.out' }, 0.8)          // the ticket tears
+        .fromTo('.served', { scale: 2.4, opacity: 0, rotation: 4 }, { scale: 1, opacity: 1, rotation: -10, duration: 0.04, ease: 'power4.in' }, 0.84)
+        .to('.feast .pop', { y: 6, duration: 0.02 }, 0.86).to('.feast .pop', { y: 0, duration: 0.05, ease: 'back.out(3)' }, 0.88)
+        .fromTo('.gold i', { x: 0, y: 0, scale: 0, opacity: 1 }, { x: (i) => Math.cos(i * 0.29) * (90 + (i % 3) * 40), y: (i) => Math.sin(i * 0.29) * (70 + (i % 4) * 25) - 30, scale: 1, opacity: 0, duration: 0.1, stagger: 0.002 }, 0.84)
+        .to('.order', { rotation: 2, x: -30, y: 14, duration: 0.1, ease: 'power2.inOut' }, 0.88)            // swings toward the CTA
+        .fromTo('.yourturn', { scale: 0.4, opacity: 0, y: 10 }, { scale: 1, opacity: 1, y: 0, duration: 0.06, ease: 'back.out(2.4)' }, 0.9)
       return () => { steamBoost.current = 0.3 }
     })
 
     /* 4 · marquee speeds up with scroll velocity, never reverses */
     const track = root.querySelector('.marquee-track')
     if (track) {
-      const loop = gsap.to(track, { xPercent: -50, duration: 28, ease: 'none', repeat: -1 })
+      const loop = gsap.to(track, { xPercent: -50, duration: 40, ease: 'none', repeat: -1 })
       root._mq = loop
       ScrollTrigger.create({ trigger: '.marquee', start: 'top bottom', end: 'bottom top', onToggle: (s) => (s.isActive ? loop.play() : loop.pause()),
-        onUpdate: (s) => { const v = Math.min(2, 1 + Math.abs(s.getVelocity()) / 1500); gsap.to(loop, { timeScale: v, duration: 0.3, overwrite: true }); gsap.to(loop, { timeScale: 1, duration: 1.2, delay: 0.3 }) } })
+        onUpdate: (s) => { const v = Math.min(2.1, 1 + Math.abs(s.getVelocity()) / 1500); gsap.to(loop, { timeScale: v, duration: 0.3, overwrite: true }); gsap.to(loop, { timeScale: 1, duration: 1.2, delay: 0.3 }) } })
       gsap.to('.marquee .star', { rotation: 360, duration: 12, ease: 'none', repeat: -1 })
     }
 
@@ -119,6 +121,9 @@ export function initScenes(root, { steamBoost }) {
       const jt = gsap.timeline({ scrollTrigger: { trigger: '.journey', start: 'top 80%', end: 'bottom 35%', scrub: 0.7 } })
       jt.fromTo('.route .mask', { strokeDashoffset: L }, { strokeDashoffset: 0, ease: 'none', duration: 1 }, 0)
         .from('.scene', { y: 60, opacity: 0, stagger: 0.25, duration: 0.3 }, 0)
+        .to('.scene:nth-child(2) img', { scale: 1.04, duration: 0.1 }, 0.05).to('.scene:nth-child(2) img', { scale: 1, duration: 0.1 }, 0.35)
+        .to('.scene:nth-child(3) img', { scale: 1.04, duration: 0.1 }, 0.38).to('.scene:nth-child(3) img', { scale: 1, duration: 0.1 }, 0.62)
+        .to('.scene:nth-child(4) img', { scale: 1.04, duration: 0.1 }, 0.66)
         .to('.scene:nth-child(3) img', { rotation: -6, yoyo: true, repeat: 3, duration: 0.08 }, 0.4)
         .to('.scene:nth-child(4) img', { x: 60, duration: 0.4 }, 0.6)
     }
@@ -148,7 +153,7 @@ export function initScenes(root, { steamBoost }) {
     gsap.from(giant.chars, { yPercent: 110, duration: 1.1, stagger: 0.035, ease: 'power4.out', scrollTrigger: { trigger: '.foot-mark', start: 'top 90%', once: true } })
     gsap.from('.foot-mark .wave', { y: 80, rotation: 12, opacity: 0, duration: 0.7, ease: 'back.out(1.8)', delay: 0.5, scrollTrigger: { trigger: '.foot-mark', start: 'top 90%', once: true } })
 
-    magnetic(root, 0.3)
+    magnetic(root, 0.08)
 
     function splitIn(sel) {
       root.querySelectorAll(sel).forEach((el) => {
@@ -162,23 +167,30 @@ export function initScenes(root, { steamBoost }) {
 }
 
 // The horizontal Menu Counter. Re-created whenever the category changes the number of cards.
-export function initCounter(root) {
+export function initCounter(root, setPos) {
   if (reduced()) return () => {}
   const mm = gsap.matchMedia()
   mm.add('(min-width: 1024px) and (min-height: 700px)', () => {
     const track = root.querySelector('.counter-track'), sec = root.querySelector('.menu')
-    if (!track) return
-    const dist = () => Math.max(0, track.scrollWidth - track.parentElement.clientWidth)
+    if (!track || root.querySelector('.menu').classList.contains('all') || track.children.length <= 4) return
+    const dist = () => Math.min(800, Math.max(0, track.scrollWidth - track.parentElement.clientWidth))
     if (dist() < 40) return
+    const n = track.children.length
     const tw = gsap.to(track, { x: () => -dist(), ease: 'none', scrollTrigger: { trigger: sec, start: 'top 64px', end: () => '+=' + dist(), pin: true, scrub: 0.7, invalidateOnRefresh: true,
-      onUpdate: (s) => root.querySelector('.counter-bar i')?.style.setProperty('transform', `scaleX(${s.progress})`) } })
-    // cards rise in as they arrive at the counter
+      onUpdate: (s) => { root.querySelector('.counter-bar i')?.style.setProperty('transform', `translateX(${s.progress * (100 / 0.12 - 100)}%)`); setPos && setPos(Math.min(n, 1 + Math.round(s.progress * (n - 3)))) } } })
+    root._counter = tw.scrollTrigger
     track.querySelectorAll('.dish').forEach((d) => gsap.from(d.querySelector('.dish-art img'), { y: 40, rotation: -6, scale: 0.9, ease: 'back.out(1.6)', duration: 0.6, scrollTrigger: { trigger: d, containerAnimation: tw, start: 'left 95%', once: true } }))
-    // keyboard users: bring a focused card into view
-    const onFocus = (e) => { const card = e.target.closest('.dish'); if (!card) return; const st = tw.scrollTrigger, idx = [...track.children].indexOf(card), n = track.children.length; window.scrollTo(0, st.start + (st.end - st.start) * (idx / Math.max(1, n - 1))) }
+    const onFocus = (e) => { const card = e.target.closest('.dish'); if (!card) return; const st = tw.scrollTrigger, idx = [...track.children].indexOf(card); window.__lenis?.scrollTo(st.start + (st.end - st.start) * (idx / Math.max(1, n - 1)), { immediate: true }) }
     track.addEventListener('focusin', onFocus)
-    return () => track.removeEventListener('focusin', onFocus)
+    return () => { track.removeEventListener('focusin', onFocus); root._counter = null }
   })
   ScrollTrigger.refresh()
   return () => mm.revert()
+}
+// prev / next buttons step one card along the pinned counter
+export function stepCounter(root, dir) {
+  const st = root._counter, track = root.querySelector('.counter-track')
+  if (!st || !track) { track?.parentElement.scrollBy({ left: dir * 326, behavior: 'smooth' }); return }
+  const n = track.children.length, step = (st.end - st.start) / Math.max(1, n - 3)
+  window.__lenis?.scrollTo(Math.min(st.end, Math.max(st.start, window.scrollY + dir * step)), { duration: 0.6 })
 }

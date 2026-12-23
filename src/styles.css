@@ -545,3 +545,88 @@ html:not(.gsap) .order, .still .order { opacity: 1; }
 .legal a { color: #E9D6BD; text-decoration: none; } .legal a:hover { color: var(--mustard); }
 @media (max-width: 1100px) { .fgrid { grid-template-columns: 1fr 1fr; } }
 @media (max-width: 640px) { .fgrid { grid-template-columns: 1fr; } .order { right: 0; width: 180px; } .giant { font-size: 64px; } }
+
+/* ================= v3.1 · jury refinements ================= */
+/* Order Up as one mechanism: ticket + bell stacked inside the stage */
+.order { left: auto; right: 14px; top: 196px; width: 210px; padding: 20px 16px 0; font-size: 13px; transform: rotate(-3deg); -webkit-mask: none; mask: none; border-radius: 6px; }
+.o-head b { font-size: 14px; letter-spacing: .02em; }
+.o-head span { font-size: 11px; font-weight: 800; color: var(--soft); text-transform: uppercase; letter-spacing: .06em; }
+.stub { position: relative; margin: 12px -16px 0; padding: 12px 16px 14px; border-top: 2px dashed var(--brown); background: #FFFDF6; border-radius: 0 0 6px 6px; font-size: 11px; font-weight: 800; letter-spacing: .06em; text-transform: uppercase; color: var(--soft); transform-origin: 0 0; min-height: 52px; }
+.served { left: 64px; top: 8px; font-size: 24px; padding: 2px 10px; }
+.bellwrap { left: auto; right: 74px; bottom: 30px; width: 80px; height: 60px; }
+.bell { width: 80px; height: 60px; }
+.ring { width: 54px; height: 54px; margin-left: -27px; top: 4px; }
+.scroll-hint { font-size: 13px; }
+.scroll-hint span { font-size: 12px; }
+.cta-menu { position: relative; }
+.yourturn { position: absolute; left: calc(100% + 14px); top: 50%; translate: 0 -50%; white-space: nowrap; background: var(--mustard); color: var(--brown); border: 2px solid var(--brown); border-radius: 12px; padding: 6px 12px; font: 700 15px 'Fredoka', sans-serif; box-shadow: 3px 3px 0 var(--brown); opacity: 0; pointer-events: none; }
+.yourturn::before { content: ''; position: absolute; left: -9px; top: 50%; margin-top: -6px; border: 6px solid transparent; border-right-color: var(--brown); }
+html:not(.gsap) .yourturn, .still .yourturn { display: none; }
+.gold i { width: 10px; height: 10px; } .gold i:nth-child(even) { width: 8px; height: 8px; }
+
+/* the Menu Counter: readable cards, visible controls */
+.counter-track .dish { width: 302px; min-height: 430px; padding: 18px; border-radius: 18px; }
+.counter-track .dish-art { height: 230px; }
+.dish h3 { font-size: 20px; } .dish p { font-size: 14px; line-height: 1.45; }
+.dish .price { font-size: 26px; }
+.dish .add { min-width: 96px; min-height: 44px; }
+.dish:hover .dish-art img { transform: scale(1.07) rotate(1.5deg) translateY(-6px); transition-duration: 320ms; }
+.counter-ctl { display: flex; align-items: center; gap: 12px; margin-top: 20px; }
+.counter-bar { flex: 1; height: 3px; margin: 0; overflow: visible; position: relative; }
+.counter-bar i { width: 12%; height: 5px; margin-top: -1px; border-radius: 5px; transform: translateX(0); }
+.counter-pos { font: 700 15px 'Fredoka', sans-serif; color: var(--cream); min-width: 64px; text-align: center; }
+.cbtn { width: 44px; height: 44px; border-radius: 50%; border: 2px solid var(--brown); background: var(--cream); font-weight: 900; font-size: 17px; transition: transform 160ms var(--ease-out); }
+.cbtn:hover { transform: translateY(-2px); } .cbtn:active { transform: scale(.94); }
+@media (min-width: 1024px) and (min-height: 700px) { .gsap .menu { padding: 40px 0 36px; } .gsap .menu-head { margin-bottom: 24px; } .gsap .menu-head .h2 { font-size: 54px; } .gsap .menu-sub { display: none; } }
+.menu.all .counter-win { overflow: visible; }
+.menu.all .counter-track { flex-wrap: wrap; width: auto; transform: none !important; }
+.menu.all .counter-track .dish { width: calc((100% - 72px) / 4); }
+.menu.all .counter-bar, .menu.all .counter-pos, .menu.all .cbtn { display: none; }
+@media (max-width: 1023px), (max-height: 699px) { .counter-bar, .counter-pos { display: none; } }
+
+/* ticket deals: readable conditions */
+.t-sub { font-size: 14px !important; } .t-cta { font-size: 14px !important; }
+
+/* Belly Box: one strong summary bar */
+.box-bar { position: sticky; bottom: 20px; display: flex; align-items: center; justify-content: space-between; gap: 16px; height: 88px; padding: 16px 16px 16px 24px; background: #392317; border-radius: 16px; margin-top: 18px; z-index: 3; }
+.box-bar .box-total { display: grid; margin: 0; border: 0; padding: 0; color: #CDB69A; font-size: 14px; }
+.box-bar .box-total b { color: var(--cream); font-size: 36px; line-height: 1; }
+.box-bar .btn { min-height: 56px; color: var(--brown); box-shadow: 4px 4px 0 #000; border-color: #000; }
+.opt { min-width: 130px; min-height: 48px; }
+.opts { gap: 12px; } .pick { margin-bottom: 20px; }
+
+/* journey route reads clearly */
+.route path { stroke: #A77A42; stroke-width: 2.5; stroke-dasharray: 3 8; opacity: .65; }
+
+/* reviews: readable notes */
+.note { padding: 28px; min-height: 210px; rotate: clamp(-3deg, var(--tilt), 3deg); }
+.note blockquote { font-size: 17.5px; }
+/* reservation form */
+.book-panel { padding: 40px; }
+.book-form label { font-size: 13.5px; }
+.book-form input, .book-form select { min-height: 48px; }
+.book-form .btn { min-height: 54px; color: var(--brown); }
+.book-form input:focus-visible, .book-form select:focus-visible { outline: 2px solid var(--mustard); outline-offset: 3px; }
+/* club: next empty slot nudges after a stamp */
+.slot.next { animation: nextpulse 300ms var(--ease-out) 200ms 1; }
+@keyframes nextpulse { 50% { transform: scale(1.18); } }
+
+/* Night Kitchen footer layout */
+.fgrid { grid-template-columns: 4fr 2fr 3fr 3fr; gap: 32px; max-width: 1280px; }
+.fcol h4 { font-size: 17px; }
+.flink, .foot address, .hours { font-size: 15px; }
+.fcol ul { gap: 0; } .fcol li { line-height: 1.8; }
+.social a { width: 40px; height: 40px; }
+.news input, .news .btn { height: 48px; min-height: 48px; }
+.foot-mark { margin-top: 100px; }
+.giant { font-size: clamp(92px, 15.2vw, 228px); width: 88%; }
+.foot-mark .wave { width: 110px; }
+.yourturn { left: 50%; top: auto; bottom: calc(100% + 14px); translate: -50% 0; }
+.yourturn::before { left: 50%; top: 100%; margin: 0 0 0 -6px; border-right-color: transparent; border-top-color: var(--brown); }
+.bellwrap { right: 84px; bottom: 150px; }
+.order .bellwrap { position: absolute; left: auto; right: 64px; top: calc(100% + 16px); bottom: auto; }
+.order .stub { position: relative; z-index: 2; }
+.yourturn { bottom: auto; top: calc(100% + 14px); left: 50%; }
+.yourturn::before { top: auto; bottom: 100%; border-top-color: transparent; border-bottom-color: var(--brown); }
+.hero .cooked { transition: opacity 200ms; }
+.hero.your-turn .cooked { opacity: 0; }

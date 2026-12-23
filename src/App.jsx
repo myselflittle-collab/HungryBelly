@@ -2,11 +2,11 @@ import { useEffect, useMemo, useRef, useState } from 'react'
 import { ART, BOX, CATS, DISHES, REVIEWS, rupee } from './data.js'
 import { reducedMotion } from './useReveal.js'
 import { gsap, scrollToEl } from './motion.js'
-import { initScenes, initCounter } from './fx/scenes.js'
+import { initScenes, initCounter, stepCounter } from './fx/scenes.js'
 import SteamCanvas from './fx/SteamCanvas.jsx'
 import Cursor from './fx/Cursor.jsx'
 import Footer from './fx/Footer.jsx'
-import { Ticket, Bell } from './fx/Order.jsx'
+import { Ticket } from './fx/Order.jsx'
 import { Burst, CartIcon, Flame, GoodMoodSticker, Leaf, Spark, Star, VegMark } from './Bits.jsx'
 
 const PROMO = 'BELLY20'
@@ -36,15 +36,18 @@ export default function App() {
   const steamBoost = useRef(0.3)
 
   useEffect(() => initScenes(rootRef.current, { steamBoost }), [])
-  useEffect(() => initCounter(rootRef.current), [shownCat])
+  const [pos, setPos] = useState(1)
+  const [allDishes, setAllDishes] = useState(false)
+  useEffect(() => initCounter(rootRef.current, setPos), [shownCat, allDishes])
   // a changed Belly Box ingredient drops into the box and the box wobbles
   const firstBox = useRef(true)
   useEffect(() => {
     if (firstBox.current) { firstBox.current = false; return }
     if (reducedMotion() || !boxBump) return
     const part = boxBump.startsWith('main') ? 'main' : boxBump.startsWith('side') ? 'side' : 'drink'
-    gsap.fromTo('.bi-' + part, { y: -100, scale: 0.9, opacity: 0 }, { y: 0, scale: 1, opacity: 1, duration: 0.48, ease: 'back.out(1.25)' })
-    gsap.fromTo('.box-stage', { rotation: 0 }, { keyframes: [{ rotation: -2 }, { rotation: 2 }, { rotation: 0 }], duration: 0.35, delay: 0.3 })
+    const w = { main: [0.36, 2], side: [0.28, 1], drink: [0.32, 1.5] }[part]   // heavier items land harder
+    gsap.fromTo('.bi-' + part, { y: -100, scale: 0.9, opacity: 0 }, { y: 0, scale: 1, opacity: 1, duration: w[0], ease: 'back.out(1.25)' })
+    gsap.fromTo('.box-stage', { rotation: 0 }, { keyframes: [{ rotation: -w[1] }, { rotation: w[1] }, { rotation: 0 }], duration: 0.35, delay: w[0] * 0.8 })
   }, [boxBump])
 
   useEffect(() => { try { localStorage.setItem('hb-cart', JSON.stringify(cart)) } catch {} }, [cart])
@@ -201,7 +204,7 @@ export default function App() {
             </h1>
             <p className="hero-lead load l4">Smash burgers, wood-fired pizzas and comforting desi favourites. Freshly made for whatever your belly is craving.</p>
             <div className="row load l5">
-              <a href="#menu" className="btn btn-red">Explore the menu <span aria-hidden="true">→</span></a>
+              <a href="#menu" className="btn btn-red cta-menu">Explore the menu <span aria-hidden="true">→</span><span className="yourturn" aria-hidden="true">Your turn!</span></a>
               <a href="#book" className="btn btn-cream">Book a table</a>
             </div>
             <p className="cooked load l6"><Flame /> Cooked fresh. Served happy.</p>
@@ -218,8 +221,7 @@ export default function App() {
             <Leaf className="drift d1" /><Leaf className="drift d2" /><Spark className="drift d3" /><Spark className="drift d4" />
             <GoodMoodSticker className="sticker" />
             <Ticket />
-            <Bell />
-            <div className="gold" aria-hidden="true">{Array.from({ length: 8 }).map((_, i) => <i key={i} />)}</div>
+            <div className="gold" aria-hidden="true">{Array.from({ length: 22 }).map((_, i) => <i key={i} />)}</div>
           </div>
           <p className="scroll-hint" aria-hidden="true">Scroll to fire the order <span>↓</span></p>
         </div>
@@ -264,7 +266,7 @@ export default function App() {
       </section>
 
       {/* MENU */}
-      <section id="menu" className="menu">
+      <section id="menu" className={'menu' + (allDishes ? ' all' : '')}>
         <div className="wrap">
           <div className="menu-head">
             <h2 className="h2 cream">What are we craving today?</h2>
@@ -302,7 +304,13 @@ export default function App() {
               </article>
             ))}
           </div></div>
-          <div className="counter-bar" aria-hidden="true"><i /></div>
+          <div className="counter-ctl">
+            <div className="counter-bar" aria-hidden="true"><i /></div>
+            <span className="counter-pos" aria-hidden="true">{String(pos).padStart(2, '0')} / {String(shown.length).padStart(2, '0')}</span>
+            <button className="cbtn" aria-label="Previous dishes" onClick={() => stepCounter(rootRef.current, -1)}>←</button>
+            <button className="cbtn" aria-label="Next dishes" onClick={() => stepCounter(rootRef.current, 1)}>→</button>
+            <button className="btn btn-cream sm" onClick={() => setAllDishes((a) => !a)}>{allDishes ? 'Counter view' : 'View all dishes'}</button>
+          </div>
         </div>
       </section>
 
@@ -336,8 +344,8 @@ export default function App() {
                 </div>
               </fieldset>
             ))}
-            <div className="box-total"><span>Your box</span><b key={boxPrice}>{rupee(boxPrice)}</b></div>
-            <button className="btn btn-red wide tall" data-magnetic onClick={addBox}>Add my Belly Box <span aria-hidden="true">→</span></button>
+            <div className="box-bar"><div className="box-total"><span>Your box</span><b key={boxPrice}>{rupee(boxPrice)}</b></div>
+            <button className="btn btn-mustard tall" onClick={addBox}>Add my box <span aria-hidden="true">→</span></button></div>
           </div>
         </div>
       </section>
@@ -398,7 +406,7 @@ export default function App() {
           <img className={'club-belly' + (stampAnim ? ' stamping' : '')} src={ART('belly-stamp')} alt="" loading="lazy" />
           <div className="stampcard">
             <p className="eyebrow">The Belly Club · sample card</p>
-            <div className="slots">{[1, 2, 3, 4, 5].map((n) => <span key={n} className={'slot' + (n <= stamps ? ' got' : '') + (n === stamps && stampAnim ? ' just' : '')}>{n <= stamps ? <img src={ART('belly-head')} alt="" /> : n}</span>)}</div>
+            <div className="slots">{[1, 2, 3, 4, 5].map((n) => <span key={n} className={'slot' + (n <= stamps ? ' got' : '') + (n === stamps && stampAnim ? ' just' : '') + (n === stamps + 1 && stampAnim ? ' next' : '')}>{n <= stamps ? <img src={ART('belly-head')} alt="" /> : n}</span>)}</div>
             <p className="slot-note">{stamps} of 5 stamps · {5 - stamps === 0 ? 'treat unlocked!' : `${5 - stamps} until your treat`}</p>
           </div>
           <div className="club-copy">

@@ -9,14 +9,16 @@ export default function Cursor() {
   useEffect(() => {
     if (reduced() || !finePointer()) return
     const el = ref.current
-    const xTo = gsap.quickTo(el, 'x', { duration: 0.18, ease: 'power3.out' }), yTo = gsap.quickTo(el, 'y', { duration: 0.18, ease: 'power3.out' })
+    const xTo = gsap.quickTo(el, 'x', { duration: 0.09, ease: 'power3.out' }), yTo = gsap.quickTo(el, 'y', { duration: 0.09, ease: 'power3.out' })
     const mv = (e) => {
       xTo(e.clientX); yTo(e.clientY)
       const t = e.target.closest?.('[data-cursor]')
       setMode(t ? t.dataset.cursor : '')
     }
+    const off = () => setMode('')
     window.addEventListener('pointermove', mv, { passive: true })
-    return () => window.removeEventListener('pointermove', mv)
+    window.addEventListener('wheel', off, { passive: true }); document.addEventListener('pointerleave', off)
+    return () => { window.removeEventListener('pointermove', mv); window.removeEventListener('wheel', off); document.removeEventListener('pointerleave', off) }
   }, [])
   return (
     <div ref={ref} className={'hb-cursor ' + mode} aria-hidden="true">
