@@ -1,6 +1,12 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { ART, BOX, CATS, DISHES, REVIEWS, rupee } from './data.js'
-import { reducedMotion, useReveal } from './useReveal.js'
+import { reducedMotion } from './useReveal.js'
+import { gsap, scrollToEl } from './motion.js'
+import { initScenes, initCounter } from './fx/scenes.js'
+import SteamCanvas from './fx/SteamCanvas.jsx'
+import Cursor from './fx/Cursor.jsx'
+import Footer from './fx/Footer.jsx'
+import { Ticket, Bell } from './fx/Order.jsx'
 import { Burst, CartIcon, Flame, GoodMoodSticker, Leaf, Spark, Star, VegMark } from './Bits.jsx'
 
 const PROMO = 'BELLY20'
@@ -26,8 +32,20 @@ export default function App() {
   const cartBtn = useRef(null)
   const heroRef = useRef(null)
   const toastTimer = useRef(0)
+  const rootRef = useRef(null)
+  const steamBoost = useRef(0.3)
 
-  useReveal([shownCat])
+  useEffect(() => initScenes(rootRef.current, { steamBoost }), [])
+  useEffect(() => initCounter(rootRef.current), [shownCat])
+  // a changed Belly Box ingredient drops into the box and the box wobbles
+  const firstBox = useRef(true)
+  useEffect(() => {
+    if (firstBox.current) { firstBox.current = false; return }
+    if (reducedMotion() || !boxBump) return
+    const part = boxBump.startsWith('main') ? 'main' : boxBump.startsWith('side') ? 'side' : 'drink'
+    gsap.fromTo('.bi-' + part, { y: -100, scale: 0.9, opacity: 0 }, { y: 0, scale: 1, opacity: 1, duration: 0.48, ease: 'back.out(1.25)' })
+    gsap.fromTo('.box-stage', { rotation: 0 }, { keyframes: [{ rotation: -2 }, { rotation: 2 }, { rotation: 0 }], duration: 0.35, delay: 0.3 })
+  }, [boxBump])
 
   useEffect(() => { try { localStorage.setItem('hb-cart', JSON.stringify(cart)) } catch {} }, [cart])
   useEffect(() => { try { localStorage.setItem('hb-stamps', String(stamps)) } catch {} }, [stamps])
@@ -140,7 +158,7 @@ export default function App() {
     setCodeApplied(true)
     say(`Code ${PROMO} copied and applied — 20% off!`)
   }
-  const goto = (id) => document.getElementById(id)?.scrollIntoView({ behavior: reducedMotion() ? 'auto' : 'smooth', block: 'start' })
+  const goto = (id) => scrollToEl(document.getElementById(id))
 
   const shown = shownCat === 'All favourites' ? DISHES : DISHES.filter((d) => d.cat === shownCat)
 
@@ -152,8 +170,10 @@ export default function App() {
   }
 
   return (
-    <div className="page">
+    <div className="page" ref={rootRef}>
       <a className="skip" href="#menu">Skip to the menu</a>
+      <div className="curtain" aria-hidden="true"><img className="lid" src={ART('belly-head')} alt="" /></div>
+      <Cursor />
 
       <header className={'top' + (stuck ? ' stuck' : '')}>
         <div className="wrap top-in">
@@ -165,7 +185,7 @@ export default function App() {
             <a href="#menu">Menu</a><a href="#story">Our Story</a><a href="#deals">Deals</a><a href="#book">Book a Table</a>
           </nav>
           <button ref={cartBtn} key={pulse} className={'cart-btn' + (pulse ? ' pulse' : '')} onClick={() => setOpen(true)} aria-label={`Open cart, ${count} items`}>
-            <CartIcon /> Cart ({count})
+            <CartIcon /> Cart (<span className="roll" key={count}>{count}</span>)
           </button>
         </div>
       </header>
@@ -187,22 +207,27 @@ export default function App() {
             <p className="cooked load l6"><Flame /> Cooked fresh. Served happy.</p>
           </div>
 
-          <div className="feast" aria-label="Illustration of a smash burger, pizza, butter chicken and masala fries, with Belly the mascot peeking out">
+          <div className="feast" aria-label="Illustration of a smash burger, pizza, butter chicken and masala fries, with Belly the mascot peeking out. Scrolling completes the order.">
             <Burst className="burst" />
-            <img className="f pizza" src={ART('margherita')} alt="" />
-            <img className="f fries" src={ART('fries-masala')} alt="" />
-            <img className="f belly-peek" src={ART('belly-peek')} alt="" />
-            <img className="f burger" src={ART('smash-burger')} alt="" />
-            <img className="f curry" src={ART('butter-chicken')} alt="" />
+            <div className="lay lay-pizza"><div className="par"><div className="bob"><div className="pop"><img className="f pizza" src={ART('margherita')} alt="" /></div></div></div></div>
+            <div className="lay lay-fries"><div className="par"><div className="bob"><div className="pop"><img className="f fries" src={ART('fries-masala')} alt="" /></div></div></div></div>
+            <div className="lay lay-belly"><div className="par"><img className="f belly-peek" src={ART('belly-peek')} alt="" /><img className="f belly-happy" src={ART('belly-party')} alt="" /></div></div>
+            <div className="lay lay-burger"><div className="par"><div className="bob"><div className="pop"><img className="f burger" src={ART('smash-burger')} alt="" /></div></div></div></div>
+            <div className="lay lay-curry"><div className="par"><div className="pop"><img className="f curry" src={ART('butter-chicken')} alt="" /></div></div></div>
+            <SteamCanvas sources={['.burger', '.pizza', '.curry']} boost={steamBoost} />
             <Leaf className="drift d1" /><Leaf className="drift d2" /><Spark className="drift d3" /><Spark className="drift d4" />
             <GoodMoodSticker className="sticker" />
+            <Ticket />
+            <Bell />
+            <div className="gold" aria-hidden="true">{Array.from({ length: 8 }).map((_, i) => <i key={i} />)}</div>
           </div>
+          <p className="scroll-hint" aria-hidden="true">Scroll to fire the order <span>↓</span></p>
         </div>
       </section>
 
       {/* MARQUEE */}
       <div className={'marquee' + (mqPaused ? ' paused' : '')}>
-        <button className="mq-pause" onClick={() => setMqPaused((p) => !p)} aria-label={mqPaused ? 'Play scrolling banner' : 'Pause scrolling banner'}>{mqPaused ? '▶' : '❚❚'}</button>
+        <button className="mq-pause" onClick={() => { setMqPaused((p) => { const n = !p; const l = rootRef.current?._mq; if (l) n ? l.pause() : l.play(); return n }) }} aria-label={mqPaused ? 'Play scrolling banner' : 'Pause scrolling banner'}>{mqPaused ? '▶' : '❚❚'}</button>
         <div className="marquee-track" aria-hidden="true">
           {Array.from({ length: 2 }).map((_, k) => (
             <span key={k}>{['Freshly made', 'Big flavours', 'Good moods', 'Repeat', 'Freshly made', 'Big flavours', 'Good moods', 'Repeat'].map((w, i) => <span key={i}>{w}<Star /></span>)}</span>
@@ -212,23 +237,23 @@ export default function App() {
 
       {/* OFFERS */}
       <section id="deals" className="wrap offers">
-        <h2 className="h2 offers-h" data-reveal>A little extra happiness.</h2>
+        <h2 className="h2 offers-h">A little extra happiness.</h2>
         <div className="tickets">
-          <button className="ticket t-red" data-reveal style={{ '--d': '0ms' }} onClick={copyCode}>
+          <button data-magnetic className="ticket t-red" onClick={copyCode}>
             <span className="t-kicker">First order</span>
             <span className="t-big">20% OFF</span>
             <span className="t-sub">Your first order · Use <b>{PROMO}</b></span>
             <span className="t-cta">{codeApplied ? 'Applied ✓' : 'Grab the deal →'}</span>
             <img src={ART('smash-burger')} alt="" className="t-img" />
           </button>
-          <button className="ticket t-mustard" data-reveal style={{ '--d': '90ms' }} onClick={() => goto('box')}>
+          <button data-magnetic className="ticket t-mustard" onClick={() => goto('box')}>
             <span className="t-kicker">The Belly Box</span>
             <span className="t-big">₹399</span>
             <span className="t-sub">Main + side + drink</span>
             <span className="t-cta">Build your box →</span>
             <img src={ART('fries-masala')} alt="" className="t-img" />
           </button>
-          <button className="ticket t-brown" data-reveal style={{ '--d': '180ms' }} onClick={() => { pickCat('Pizza'); goto('menu') }}>
+          <button data-magnetic className="ticket t-brown" onClick={() => { pickCat('Pizza'); goto('menu') }}>
             <span className="t-kicker">Pizza party</span>
             <span className="t-big">2 for ₹599</span>
             <span className="t-sub">Selected pizzas</span>
@@ -241,7 +266,7 @@ export default function App() {
       {/* MENU */}
       <section id="menu" className="menu">
         <div className="wrap">
-          <div className="menu-head" data-reveal>
+          <div className="menu-head">
             <h2 className="h2 cream">What are we craving today?</h2>
             <p className="menu-sub">Find your flavour. We’ll handle the delicious part.</p>
             <div className="chips" role="tablist" aria-label="Menu categories">
@@ -250,10 +275,10 @@ export default function App() {
               ))}
             </div>
           </div>
-          <div className={'grid3' + (leaving ? ' leaving' : '')}>
+          <div className="counter-win"><div className={'grid3 counter-track' + (leaving ? ' leaving' : '')}>
             {shown.map((d, i) => (
-              <article key={shownCat + d.id} className="dish" data-reveal style={{ '--d': `${(i % 3) * 60}ms` }}>
-                <div className="dish-art">
+              <article key={shownCat + d.id} className="dish">
+                <div className="dish-art" data-cursor="fork">
                   <span className="splash" style={{ background: d.splash }} />
                   <img src={d.img} alt={d.name} loading="lazy" width="440" height="400" />
                   {d.badge && <span className="dish-badge">{d.badge}</span>}
@@ -270,20 +295,21 @@ export default function App() {
                         <button onClick={(e) => change(d.id, 1, e.currentTarget.closest('.dish').querySelector('img'))} aria-label={'Add one ' + d.name}>+</button>
                       </div>
                     ) : (
-                      <button className="add" onClick={(e) => change(d.id, 1, e.currentTarget.closest('.dish').querySelector('img'))}>Add +</button>
+                      <button className="add" data-cursor="add" onClick={(e) => change(d.id, 1, e.currentTarget.closest('.dish').querySelector('img'))}>Add +</button>
                     )}
                   </div>
                 </div>
               </article>
             ))}
-          </div>
+          </div></div>
+          <div className="counter-bar" aria-hidden="true"><i /></div>
         </div>
       </section>
 
       {/* BELLY BOX */}
       <section id="box" className="boxsec">
         <div className="wrap box-in">
-          <div data-reveal className="box-reveal"><div className={'box-stage' + (boxBump ? ' wobble' : '')} aria-label={`Your Belly Box: ${boxMain.label}, ${boxSide.label} and ${boxDrink.label}`}>
+          <div className="box-reveal"><div className={'box-stage' + (boxBump ? ' wobble' : '')} aria-label={`Your Belly Box: ${boxMain.label}, ${boxSide.label} and ${boxDrink.label}`}>
             <img key={'bb' + boxBump} className="box-img" src={ART('box-open')} alt="" />
             <img key={'m' + box.main} className={'box-item bi-main' + (boxBump.startsWith('main') ? ' bump' : '')} src={boxMain.img} alt="" />
             <img key={'s' + box.side} className={'box-item bi-side' + (boxBump.startsWith('side') ? ' bump' : '')} src={boxSide.img} alt="" />
@@ -291,7 +317,7 @@ export default function App() {
             {jump > 0 && <img key={'j' + jump} className="box-party" src={ART('belly-party')} alt="" />}
             <img key={'d' + box.drink} className={'box-item bi-drink' + (boxBump.startsWith('drink') ? ' bump' : '')} src={boxDrink.img} alt="" />
           </div></div>
-          <div className="box-ctl" data-reveal>
+          <div className="box-ctl">
             <p className="eyebrow">Build your Belly Box · from ₹399</p>
             <h2 className="h2">Your hunger.<br />Your rules.</h2>
             <p className="box-lead">Pick a main, throw in a side and seal the deal with something to sip.</p>
@@ -311,16 +337,16 @@ export default function App() {
               </fieldset>
             ))}
             <div className="box-total"><span>Your box</span><b key={boxPrice}>{rupee(boxPrice)}</b></div>
-            <button className="btn btn-red wide tall" onClick={addBox}>Add my Belly Box <span aria-hidden="true">→</span></button>
+            <button className="btn btn-red wide tall" data-magnetic onClick={addBox}>Add my Belly Box <span aria-hidden="true">→</span></button>
           </div>
         </div>
       </section>
 
       {/* HOW IT WORKS */}
       <section id="story" className="wrap how">
-        <h2 className="h2 center" data-reveal>From hungry to happy.</h2>
-        <div className="journey" data-reveal>
-          <svg className="route" viewBox="0 0 1000 120" preserveAspectRatio="none" aria-hidden="true"><path d="M60 80 C 230 -10, 330 150, 500 70 S 780 -10, 940 80" /></svg>
+        <h2 className="h2 center">From hungry to happy.</h2>
+        <div className="journey">
+          <svg className="route" viewBox="0 0 1000 120" preserveAspectRatio="none" aria-hidden="true"><defs><mask id="rm"><path className="mask" d="M60 80 C 230 -10, 330 150, 500 70 S 780 -10, 940 80" stroke="#fff" strokeWidth="10" fill="none" /></mask></defs><path mask="url(#rm)" d="M60 80 C 230 -10, 330 150, 500 70 S 780 -10, 940 80" /></svg>
           {[['belly-phone', 'Pick your cravings', 'Find whatever makes your belly happy.'], ['belly-chef', 'We work our magic', 'Fresh ingredients meet a very happy kitchen.'], ['belly-scooter', 'Happiness arrives', 'At your doorstep or your favourite table.']].map(([img, t, s], i) => (
             <div className="scene" key={img} style={{ '--d': `${200 + i * 220}ms` }}>
               <img src={ART(img)} alt="" loading="lazy" />
@@ -333,13 +359,13 @@ export default function App() {
       {/* REVIEWS */}
       <section className="reviews">
         <div className="wrap rev-in">
-          <div data-reveal className="rev-head">
+          <div className="rev-head">
             <h2 className="h2 cream">Good food. Happy bellies.</h2>
             <p className="sample">Sample reviews for this portfolio concept</p>
           </div>
           <div className="notes">
             {REVIEWS.map((r, i) => (
-              <figure key={r.who} className="note" data-reveal style={{ '--tilt': r.tilt + 'deg', '--d': i * 120 + 'ms' }}>
+              <figure key={r.who} className="note" style={{ '--tilt': r.tilt + 'deg' }}>
                 <span className="tape" aria-hidden="true" />
                 <div className="stars" aria-label="5 out of 5">{[0, 1, 2, 3, 4].map((k) => <Star key={k} filled />)}</div>
                 <blockquote>“{r.text}”</blockquote>
@@ -352,8 +378,8 @@ export default function App() {
 
       {/* BOOKING */}
       <section id="book" className="wrap booking">
-        <div className="diner" data-reveal><img src={ART('diner')} alt="Illustrated HungryBelly diner booth with a checkered tablecloth, warm lamps and a pizza on the table" loading="lazy" /></div>
-        <div className="book-panel" data-reveal>
+        <div className="diner"><img src={ART('diner')} alt="Illustrated HungryBelly diner booth with a checkered tablecloth, warm lamps and a pizza on the table" loading="lazy" /></div>
+        <div className="book-panel">
           <h2 className="h2 cream">We’ve saved<br />you a seat.</h2>
           <p>{booked ? 'Table held! See you soon. (Portfolio demo — no real reservation.)' : 'Your favourite people. Your favourite food. Your table is waiting.'}</p>
           <form className="book-form" onSubmit={(e) => { e.preventDefault(); setBooked(true) }}>
@@ -368,7 +394,7 @@ export default function App() {
 
       {/* BELLY CLUB */}
       <section className="wrap club">
-        <div className="club-card" data-reveal>
+        <div className="club-card">
           <img className={'club-belly' + (stampAnim ? ' stamping' : '')} src={ART('belly-stamp')} alt="" loading="lazy" />
           <div className="stampcard">
             <p className="eyebrow">The Belly Club · sample card</p>
@@ -383,19 +409,7 @@ export default function App() {
         </div>
       </section>
 
-      {/* FOOTER */}
-      <footer className="foot">
-        <div className="wrap foot-cols">
-          <p className="foot-hi">See you at the next bite.</p>
-          <div><h4>Explore</h4><a href="#menu">Menu</a><a href="#deals">Deals</a><a href="#book">Book a table</a></div>
-          <div><h4>Come hungry</h4><p>Open daily<br />11 AM – 11 PM<br />[YOUR ADDRESS]</p></div>
-        </div>
-        <div className="wrap foot-mark" data-reveal>
-          <span className="giant">Hungry<b>Belly</b></span>
-          <img className="wave" src={ART('belly-wave')} alt="" loading="lazy" />
-        </div>
-        <p className="wrap credit">A fictional restaurant concept by Purnananda Mishra.</p>
-      </footer>
+      <Footer ART={ART} onCategory={(cc) => { if (CATS.includes(cc)) pickCat(cc) }} />
 
       {/* mobile cart bar */}
       {count > 0 && (
