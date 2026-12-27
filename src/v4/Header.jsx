@@ -23,7 +23,7 @@ export default function Header() {
     <KetchupHeader smokeFrom={SMOKE}>
       <div className="hb-bar">
         <a href="#top" className="hb-logo" aria-label="HungryBelly home">
-          <img className="hb-burger" src="/art/v4/burger.webp" alt="" width="104" height="104" />
+          <span className="hb-burger" aria-hidden="true" />
           <span className="hb-word" data-word><span data-mayo>Hungry</span> <span data-mayo data-mustard>Belly</span></span>
         </a>
         <nav className="hb-nav" aria-label="Main">
